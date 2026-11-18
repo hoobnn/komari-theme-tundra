@@ -344,7 +344,9 @@ export default function NodeEarthGlobe({ nodes, className, suspendMotion = false
   const visitorCountryCode = useAppStore(state => state.visitorCountryCode)
   const byteDecimals = useAppStore(state => state.byteDecimals)
   const isDark = useIsDark()
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const disablePageAnimation = useAppStore(state => state.settings.disablePageAnimation)
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const reducedMotion = disablePageAnimation || prefersReducedMotion
   const [rotationPaused, setRotationPaused] = useState(false)
   const displayNodes = nodes ?? earthNodes
 

@@ -14,7 +14,12 @@ const appearances = {
 } as const
 const modes: ThemeMode[] = ['auto', 'light', 'dark']
 
-export default function Header() {
+interface HeaderProps {
+  videoPlaying: boolean
+  onToggleVideo?: () => void
+}
+
+export default function Header({ videoPlaying, onToggleVideo }: HeaderProps) {
   const isScrolled = useAppStore(state => state.isScrolled)
   const themeMode = useAppStore(state => state.themeMode)
   const isLoggedIn = useAppStore(state => state.isLoggedIn)
@@ -22,6 +27,7 @@ export default function Header() {
   const sitename = useAppStore(state => state.publicSettings?.sitename) || 'Komari Monitor'
   const updateThemeMode = useAppStore(state => state.updateThemeMode)
   const appearance = appearances[themeMode]
+  const videoAction = videoPlaying ? '暂停背景视频' : '播放背景视频'
 
   return (
     <header className={cn('sticky top-0 z-30 border-b bg-card/95 backdrop-blur-xl', isScrolled && 'shadow-xs')}>
@@ -39,6 +45,19 @@ export default function Header() {
           </span>
         </Link>
         <div className="flex shrink-0 items-center gap-1">
+          {onToggleVideo && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="size-9 text-muted-foreground hover:text-foreground pointer-coarse:size-11"
+              aria-label={videoAction}
+              title={videoAction}
+              onClick={onToggleVideo}
+            >
+              <Icon icon={videoPlaying ? 'lucide:pause' : 'lucide:play'} />
+            </Button>
+          )}
           <DropdownMenu.Root modal={false}>
             <DropdownMenu.Trigger asChild>
               <Button

@@ -64,20 +64,6 @@ class InitManager {
   }
 
   /**
-   * 获取轮询间隔（毫秒）
-   * 从 publicSettings.theme_settings.dataUpdateInterval 读取，默认 3 秒
-   */
-  private getPollInterval(): number {
-    const settings = this.appStore.publicSettings?.theme_settings
-    const interval = settings?.dataUpdateInterval
-    // 确保值在合理范围内（1-60秒）
-    if (typeof interval === 'number' && interval >= 1 && interval <= 60) {
-      return interval * 1000 // 转换为毫秒
-    }
-    return 3000 // 默认 3 秒
-  }
-
-  /**
    * 执行初始化流程
    */
   async init(): Promise<void> {
@@ -458,7 +444,7 @@ class InitManager {
 
     this.pollTimer = setInterval(() => {
       void this.poll()
-    }, this.getPollInterval())
+    }, this.appStore.settings.dataUpdateIntervalMs)
   }
 
   /**

@@ -4,7 +4,7 @@
 
 ![线路延迟本地预览](./relay-routes-preview.jpg)
 
-在 Komari 的 Tundra 主题设置中开启「显示线路延迟」，再在「线路配置 JSON」中填写线路数组。默认关闭；留空时开启会显示配置提示，不会自动推断线路。
+在 Komari 的 Tundra 主题设置中开启「显示线路延迟」，再在「线路配置 JSON」中填写线路数组。默认关闭。开启后留空时，只有登录用户会看到配置提示。
 
 ```json
 [
@@ -27,6 +27,16 @@
 - `staleAfterSeconds`：每段可选，默认 180 秒，允许 30–86400 秒。应至少为实际探测间隔的 2–3 倍。
 
 两端独立 Ping 是往返测量，方向反过来也不能证明实际业务路由。若用线路机到国内目标的 Ping 表示国内这一段，应自行确认测量方向与实际链路含义。此组件始终称为「分段合计」，不将它作为经过所有中转节点的端到端延迟；需要后者时应另建穿过中转通道的实际探测任务。
+
+## 保存前检查配置
+
+在主题仓库根目录运行下面的命令，检查准备粘贴到后台的 JSON 文件。
+
+```bash
+bun run check:relay-routes routes.json
+```
+
+命令和首页共用校验规则，错误会标出线路编号，以及相关分段或字段。Komari 后台保存后，格式错误的线路会被跳过，其他合法线路继续显示。登录后可以在首页查看配置提示。命令检查配置结构，节点和任务是否存在、是否有可见采样仍需保存后核对。
 
 ## 数据与交互
 
@@ -57,7 +67,7 @@
 
 ## 代码入口
 
-- `src/utils/relayRoutes.ts` 负责配置校验与分段采样状态。
+- `src/utils/relayRouteConfig.ts` 负责配置校验，`src/utils/relayRoutes.ts` 负责分段采样状态。
 - `src/utils/pingDisplay.ts` 负责延迟和丢包率的显示规则与颜色阈值。
 - `src/components/home/RelayRoutes.tsx`：线路卡布局与流光。
 - `src/hooks/useNodePingStats.ts`：共用的 Ping 数据订阅。

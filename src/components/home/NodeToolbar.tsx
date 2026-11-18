@@ -19,11 +19,12 @@ interface NodeToolbarProps {
   statusFilter: NodeStatusFilter
   statusCounts: Record<Exclude<NodeStatusFilter, 'all'>, number>
   onStatusChange: (value: NodeStatusFilter) => void
-  viewMode: NodeViewMode
-  onViewModeChange: (value: NodeViewMode) => void
+  viewPreference: NodeViewMode | null
+  onViewModeChange: (value: NodeViewMode | null) => void
 }
 
 const viewModes = [
+  { value: null, label: '跟随站点默认视图', icon: 'lucide:monitor' },
   { value: 'card', label: '卡片视图', icon: 'lucide:layout-grid' },
   { value: 'list', label: '列表视图', icon: 'lucide:table-2' },
 ] as const
@@ -39,7 +40,7 @@ export default function NodeToolbar({
   statusFilter,
   statusCounts,
   onStatusChange,
-  viewMode,
+  viewPreference,
   onViewModeChange,
 }: NodeToolbarProps) {
   const groups = [{ name: 'all', label: '全部节点' }, ...groupNames.map(name => ({ name, label: name }))]
@@ -144,14 +145,14 @@ export default function NodeToolbar({
       >
         {viewModes.map(mode => (
           <Button
-            key={mode.value}
+            key={mode.label}
             type="button"
             variant="ghost"
             size="icon-sm"
             title={mode.label}
             aria-label={mode.label}
-            aria-pressed={viewMode === mode.value}
-            className={cn('size-7.5 rounded-md pointer-coarse:size-11', segmentClass(viewMode === mode.value))}
+            aria-pressed={viewPreference === mode.value}
+            className={cn('size-7.5 rounded-md pointer-coarse:size-11', segmentClass(viewPreference === mode.value))}
             onClick={() => onViewModeChange(mode.value)}
           >
             <Icon icon={mode.icon} />

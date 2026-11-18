@@ -11,6 +11,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "check:relay-routes": "bun scripts/check-relay-routes.ts",
     "type-check": "tsc -b",
     "publish": "bun scripts/publish.ts",
     "lint": "oxlint --type-aware --fix && oxfmt",

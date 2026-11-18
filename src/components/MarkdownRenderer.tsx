@@ -8,9 +8,6 @@ const ITALIC_ASTERISK_REGEX = /^\*([^*]+)\*/
 const ITALIC_UNDERSCORE_REGEX = /^_([^_]+)_/
 const CODE_REGEX = /^`([^`]+)`/
 const NEXT_SPECIAL_REGEX = /[![*_`\n]/
-const AMP_REGEX = /&/g
-const LT_REGEX = /</g
-const GT_REGEX = />/g
 
 interface Token {
   type: 'text' | 'bold' | 'italic' | 'link' | 'image' | 'code' | 'br'
@@ -72,29 +69,25 @@ function parseMarkdown(text: string): Token[] {
     if (nextSpecial === -1) {
       tokens.push({
         type: 'text',
-        content: escapeHtml(remaining),
+        content: remaining,
       })
       break
     } else if (nextSpecial === 0) {
       tokens.push({
         type: 'text',
-        content: escapeHtml(remaining[0]),
+        content: remaining[0],
       })
       remaining = remaining.slice(1)
     } else {
       tokens.push({
         type: 'text',
-        content: escapeHtml(remaining.slice(0, nextSpecial)),
+        content: remaining.slice(0, nextSpecial),
       })
       remaining = remaining.slice(nextSpecial)
     }
   }
 
   return tokens
-}
-
-function escapeHtml(text: string): string {
-  return text.replace(AMP_REGEX, '&amp;').replace(LT_REGEX, '&lt;').replace(GT_REGEX, '&gt;')
 }
 
 export default function MarkdownRenderer({ content }: { content: string }) {

@@ -79,17 +79,15 @@ function LoadPlot({
 }
 
 export default function LoadChart({ uuid, className }: { uuid: string; className?: string }) {
-  const { pickSurfaceClass } = useBackgroundSurface()
+  const { hasCustomBackground, pickSurfaceClass } = useBackgroundSurface()
   const isDark = useIsDark()
-  const backgroundEnabled = useAppStore(s => s.settings.backgroundEnabled)
   const recordPreserveTime = useAppStore(s => s.publicSettings?.record_preserve_time)
-  const rawInterval = useAppStore(s => s.publicSettings?.theme_settings?.dataUpdateInterval)
+  const interval = useAppStore(s => s.settings.dataUpdateIntervalMs)
   const nodeInfo = useNode(uuid)
   const views = [{ label: '实时', hours: undefined }, ...buildChartViews(LOAD_CHART_VIEWS, recordPreserveTime || 720)]
   const [picked, setPicked] = useState('实时')
   const view = views.find(v => v.label === picked) ?? views[0]
   const realtime = view.hours === undefined
-  const interval = typeof rawInterval === 'number' && rawInterval >= 1 && rawInterval <= 60 ? rawInterval * 1000 : 3000
   const { remoteData, gpuTempsByTime, loading, error } = useLoadRecords(
     uuid,
     realtime,
@@ -104,7 +102,7 @@ export default function LoadChart({ uuid, className }: { uuid: string; className
     isRealtime: realtime,
     selectedHours: view.hours,
     isDark,
-    backgroundEnabled,
+    backgroundEnabled: hasCustomBackground,
   })
   const cursor = useChartCursor(charts.times, `${uuid}|${view.label}`)
   const sample = charts.measured[cursor.index]?.record

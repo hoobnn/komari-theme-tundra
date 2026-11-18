@@ -1,13 +1,13 @@
 import type { CSSProperties } from 'react'
 import type { PingRecord } from '@/utils/rpc'
-import type { RelayRouteConfig } from '@/utils/relayRoutes'
+import type { RelayRouteConfig } from '@/utils/relayRouteConfig'
 import type { PingReading } from '@/utils/pingDisplay'
 import type { PingStack } from '@/utils/pingStack'
 import { Icon } from '@iconify/react'
 import { Popover } from 'radix-ui'
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { useSharedPingRecords } from '@/hooks/useNodePingStats'
-import { useThemeSettings } from '@/stores/app'
+import { useAppStore, useThemeSettings } from '@/stores/app'
 import { cn } from '@/lib/utils'
 import { summarizeRelayLeg } from '@/utils/relayRoutes'
 import { describePing, formatPingLoss, pingLatencyTone, pingLossTone, pingStatusLabel } from '@/utils/pingDisplay'
@@ -372,8 +372,10 @@ function RouteGroup({
 export default function RelayRoutes() {
   const settings = useThemeSettings()
   const config = settings.relayRoutes
+  const isLoggedIn = useAppStore(state => state.isLoggedIn)
   const snapshot = useSharedPingRecords(1, settings.relayRoutesEnabled && config.routes.length > 0)
-  if (!settings.relayRoutesEnabled) return null
+  const showDiagnostics = isLoggedIn && (config.errors.length > 0 || config.routes.length === 0)
+  if (!settings.relayRoutesEnabled || (!config.routes.length && !showDiagnostics)) return null
   const groups = groupRoutes(config.routes)
   const wideItinerary = groups.length === 1 && groups[0].nodes.length > 3
   return (
@@ -384,25 +386,30 @@ export default function RelayRoutes() {
     >
       <div className={cn('grid min-w-0 items-start gap-2.5', !wideItinerary && '@min-[36rem]:grid-cols-2')}>
         <h2 className="sr-only">线路延迟</h2>
-        {config.error || !config.routes.length ? (
-          <p
-            role="status"
-            className="col-span-full rounded-xl border bg-card px-4 py-3 text-compact text-muted-foreground shadow-xs"
-          >
-            {config.error ?? '请在主题设置中配置线路节点和 Ping 任务。'}
-          </p>
-        ) : (
-          groups.map((group, index) => (
-            <RouteGroup
-              key={group.routes[0].route.name}
-              {...group}
-              order={index}
-              records={snapshot.data?.recordsByClient}
-              error={snapshot.error}
-              now={snapshot.observedAt}
-            />
-          ))
+        {showDiagnostics && (
+          <div role="status" className="col-span-full rounded-xl border bg-card px-4 py-3 text-compact">
+            <p className="font-medium">检查线路配置</p>
+            {config.errors.length ? (
+              <ul className="mt-1 list-disc pl-5 text-muted-foreground">
+                {config.errors.map(error => (
+                  <li key={error}>{error}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-muted-foreground">请在主题设置中配置线路节点和 Ping 任务。</p>
+            )}
+          </div>
         )}
+        {groups.map((group, index) => (
+          <RouteGroup
+            key={group.routes[0].route.name}
+            {...group}
+            order={index}
+            records={snapshot.data?.recordsByClient}
+            error={snapshot.error}
+            now={snapshot.observedAt}
+          />
+        ))}
       </div>
     </section>
   )

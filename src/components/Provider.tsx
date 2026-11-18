@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { useEffect, useLayoutEffect } from 'react'
 import { BackTop } from '@/components/ui/back-top'
-import { useAppStore, useIsDark } from '@/stores/app'
+import { selectCurrentBackgroundUrl, useAppStore, useIsDark } from '@/stores/app'
 
 /** 根据主题模式切换 <html> 的 .dark，并在启用自定义背景时让 body 透明 */
 export default function Provider({ children }: { children: ReactNode }) {
   const isDark = useIsDark()
-  const backgroundEnabled = useAppStore(state => state.settings.backgroundEnabled)
+  const backgroundEnabled = Boolean(useAppStore(selectCurrentBackgroundUrl))
 
   useLayoutEffect(() => {
     const root = document.documentElement

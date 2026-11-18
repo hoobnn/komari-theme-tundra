@@ -75,7 +75,7 @@ export default function HomeView() {
             statusFilter={home.statusFilter}
             statusCounts={home.statusCounts}
             onStatusChange={home.setStatusFilter}
-            viewMode={home.viewMode}
+            viewPreference={home.viewPreference}
             onViewModeChange={home.setViewMode}
           />
           <TabsContent value={home.selectedGroup}>

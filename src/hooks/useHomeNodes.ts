@@ -14,7 +14,8 @@ export function useHomeNodes() {
   const selectedGroup = useAppStore(state => state.nodeSelectedGroup)
   const setSelectedGroup = useAppStore(state => state.setNodeSelectedGroup)
   const offlineNodesLast = useAppStore(state => state.settings.offlineNodesLast)
-  const savedViewMode = useAppStore(selectNodeViewMode)
+  const viewMode = useAppStore(selectNodeViewMode)
+  const viewPreference = useAppStore(state => state.storedViewMode)
   const setViewMode = useAppStore(state => state.setNodeViewMode)
   const [searchText, setSearchText] = useState('')
   const [statusFilter, setStatusFilter] = useState<NodeStatusFilter>('all')
@@ -52,7 +53,8 @@ export function useHomeNodes() {
     setStatusFilter,
     statusCounts: { online: onlineCount, offline: matches.length - onlineCount },
     clearSearch,
-    viewMode: savedViewMode,
+    viewMode,
+    viewPreference,
     setViewMode,
   }
 }

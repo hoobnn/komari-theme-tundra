@@ -7,7 +7,8 @@ export default function HomeNotices() {
   const { pickSurfaceClass } = useBackgroundSurface()
   const connectionError = useAppStore(state => state.connectionError)
   const { alertEnabled, alertTitle, alertContent } = useAppStore(state => state.settings)
-  if (!connectionError && !(alertEnabled && alertContent)) return null
+  const showAlert = alertEnabled && Boolean(alertTitle || alertContent)
+  if (!connectionError && !showAlert) return null
   return (
     <div className="space-y-3">
       {connectionError && (
@@ -25,7 +26,7 @@ export default function HomeNotices() {
         </div>
       )}
 
-      {alertEnabled && alertContent && (
+      {showAlert && (
         <div className="alert px-4">
           <Alert
             className={pickSurfaceClass(
@@ -34,9 +35,11 @@ export default function HomeNotices() {
             )}
           >
             {alertTitle && <AlertTitle>{alertTitle}</AlertTitle>}
-            <AlertDescription>
-              <MarkdownRenderer content={alertContent} />
-            </AlertDescription>
+            {alertContent && (
+              <AlertDescription>
+                <MarkdownRenderer content={alertContent} />
+              </AlertDescription>
+            )}
           </Alert>
         </div>
       )}

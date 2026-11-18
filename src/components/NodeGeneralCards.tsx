@@ -29,7 +29,9 @@ export default function NodeGeneralCards({
   onShowStatus,
 }: NodeGeneralCardsProps) {
   const mode = useAppStore(state => state.settings.earthViewMode)
-  const relayEnabled = useAppStore(state => state.settings.relayRoutesEnabled)
+  const showRelayRow = useAppStore(
+    state => state.settings.relayRoutesEnabled && (state.settings.relayRoutes.routes.length > 0 || state.isLoggedIn),
+  )
   const metrics = useNodeOverview(nodes)
   const { pickSurfaceClass } = useBackgroundSurface()
   const showVisual = mode === 'earth' || mode === 'earth-stop' || mode === 'maps'
@@ -41,7 +43,7 @@ export default function NodeGeneralCards({
       nodes={globeNodes}
       maps={mode === 'maps'}
       suspendMotion={suspendMotion}
-      spanRows={relayEnabled}
+      spanRows={showRelayRow}
     />
   )
   const online = nodes.filter(node => node.online).length

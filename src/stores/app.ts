@@ -2,8 +2,8 @@ import type { PublicSettings } from '@/utils/api'
 import type { ByteDecimalsConfig } from '@/utils/helper'
 import { create } from 'zustand'
 import { readStorage, writeStorage } from '@/lib/storage'
-import { parseRelayRoutes } from '@/utils/relayRoutes'
-import type { RelayRoutesConfig } from '@/utils/relayRoutes'
+import { parseRelayRoutes } from '@/utils/relayRouteConfig'
+import type { RelayRoutesConfig } from '@/utils/relayRouteConfig'
 
 export type ThemeMode = 'auto' | 'light' | 'dark'
 type Lang = 'zh-CN' | 'en-US'
@@ -39,6 +39,7 @@ function isValidEarthViewMode(value: unknown): value is EarthViewMode {
 
 /** 主题设置（komari-theme.json 的 configuration.data），已做类型校验并补默认值 */
 export interface ThemeSettings {
+  dataUpdateIntervalMs: number
   relayRoutesEnabled: boolean
   relayRoutes: RelayRoutesConfig
   defaultViewMode: NodeViewMode
@@ -70,7 +71,7 @@ export interface ThemeSettings {
 function parsePingNetworkOrder(raw: string): string[] {
   const seen = new Set<string>()
   const names: string[] = []
-  for (const item of raw.split(',')) {
+  for (const item of raw.split(/[,，]/)) {
     const normalized = item.trim()
     if (!normalized || seen.has(normalized)) continue
     seen.add(normalized)
@@ -83,17 +84,19 @@ export function deriveThemeSettings(publicSettings: PublicSettings | undefined):
   const s: Record<string, unknown> = publicSettings?.theme_settings ?? {}
   const bool = (key: string, fallback: boolean) => (typeof s[key] === 'boolean' ? s[key] : fallback)
   const str = (key: string) => (typeof s[key] === 'string' ? s[key] : '')
+  const interval = s.dataUpdateInterval
   const backgroundBlur = s.backgroundBlur
   const backgroundOverlay = s.backgroundOverlay
 
   return {
+    dataUpdateIntervalMs: typeof interval === 'number' && interval >= 1 && interval <= 60 ? interval * 1000 : 3000,
     relayRoutesEnabled: bool('relayRoutesEnabled', false),
     relayRoutes: parseRelayRoutes(str('relayRoutes')),
     defaultViewMode: isValidViewMode(s.defaultViewMode) ? s.defaultViewMode : 'card',
     rpcTransportMode: s.rpcTransportMode === 'http' ? 'http' : 'websocket',
     alertEnabled: bool('alertEnabled', false),
-    alertTitle: str('alertTitle'),
-    alertContent: str('alertContent'),
+    alertTitle: str('alertTitle').trim(),
+    alertContent: str('alertContent').trim(),
     earthViewMode: isValidEarthViewMode(s.earthViewMode) ? s.earthViewMode : 'earth',
     visitorInfoCardEnabled: bool('visitorInfoCardEnabled', true),
     hideAdminEntryWhenLoggedOut: bool('hideAdminEntryWhenLoggedOut', false),
@@ -101,10 +104,10 @@ export function deriveThemeSettings(publicSettings: PublicSettings | undefined):
     pingNetworkOrder: parsePingNetworkOrder(str('pingNetworkOrder')),
     offlineNodesLast: bool('offlineNodesLast', false),
     icpEnabled: bool('icpEnabled', false),
-    icpNumber: str('icpNumber'),
+    icpNumber: str('icpNumber').trim(),
     icpUrl: str('icpUrl').trim() || 'https://beian.miit.gov.cn/',
     policeEnabled: bool('policeEnabled', false),
-    policeNumber: str('policeNumber'),
+    policeNumber: str('policeNumber').trim(),
     policeUrl: str('policeUrl').trim(),
     backgroundEnabled: bool('backgroundEnabled', false),
     backgroundType: s.backgroundType === 'video' ? 'video' : 'image',
@@ -145,7 +148,7 @@ interface AppState {
   /** 传入模式时直接切换；不传时按 auto → light → dark → auto 轮换 */
   updateThemeMode: (mode?: ThemeMode) => void
   updateLoginState: (loggedIn: boolean) => void
-  setNodeViewMode: (mode: NodeViewMode) => void
+  setNodeViewMode: (mode: NodeViewMode | null) => void
   setNodeSelectedGroup: (group: string) => void
 }
 
@@ -168,17 +171,7 @@ export const useAppStore = create<AppState>()(set => ({
   visitorCountryCode: null,
   byteDecimals: { ...BYTE_DECIMALS },
 
-  setPublicSettings: publicSettings => {
-    const settings = deriveThemeSettings(publicSettings)
-    set(state => {
-      // 没保存过视图模式时，用主题设置的默认值并写回本地
-      if (state.storedViewMode === null) {
-        writeStorage(VIEW_MODE_KEY, settings.defaultViewMode)
-        return { publicSettings, settings, storedViewMode: settings.defaultViewMode }
-      }
-      return { publicSettings, settings }
-    })
-  },
+  setPublicSettings: publicSettings => set({ publicSettings, settings: deriveThemeSettings(publicSettings) }),
   updateThemeMode: mode => {
     set(state => {
       const nextMode: Record<ThemeMode, ThemeMode> = { auto: 'light', light: 'dark', dark: 'auto' }

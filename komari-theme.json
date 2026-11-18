@@ -13,10 +13,10 @@
       { "name": "基础设置", "type": "title" },
       {
         "key": "dataUpdateInterval",
-        "name": "数据更新间隔",
+        "name": "数据轮询间隔",
         "type": "number",
         "default": 3,
-        "help": "实时数据刷新间隔，单位：秒（建议 1-10 秒）"
+        "help": "控制节点状态和详情页实时负载的轮询。单位为秒，范围 1–60，默认 3。WebSocket 推送和延迟采样使用各自的更新频率。"
       },
       {
         "key": "rpcTransportMode",
@@ -24,7 +24,7 @@
         "type": "select",
         "default": "websocket",
         "options": "websocket,http",
-        "help": "RPC 默认连接模式，推荐使用 websocket，若您无法使用 websocket 请选择 http"
+        "help": "websocket：优先通过 WebSocket 连接，重试后仍失败会回退到 HTTP。http：始终使用 HTTP。"
       },
       {
         "key": "defaultViewMode",
@@ -32,7 +32,7 @@
         "type": "select",
         "default": "card",
         "options": "card,list",
-        "help": "节点列表的默认显示模式"
+        "help": "首页节点的默认布局。card：卡片；list：紧凑列表。访客在当前浏览器保存的视图优先，也可选择跟随站点默认视图。"
       },
       { "name": "公告设置", "type": "title" },
       { "key": "alertEnabled", "name": "启用公告", "type": "switch", "default": false, "help": "在首页显示自定义公告" },
@@ -42,51 +42,51 @@
         "name": "公告内容",
         "type": "richtext",
         "default": "",
-        "help": "公告的详细内容（支持简单 Markdown 格式）"
+        "help": "支持换行、粗体、斜体、行内代码、链接和图片。标题或正文至少填写一项。"
       },
       { "name": "页面设置", "type": "title" },
       {
         "key": "earthViewMode",
-        "name": "头部展示模式",
+        "name": "首页概览展示",
         "type": "select",
         "default": "earth",
         "options": "earth,earth-stop,maps,cards,hide",
-        "help": "earth：自转地球；earth-stop：静止地球；maps：点状地图；cards：仅显示头部卡片；hide：隐藏整个头部"
+        "help": "earth：自转地球；earth-stop：初始静止，可拖动；maps：点状地图；cards：仅显示运行概览；hide：隐藏运行概览和节点分布。窄屏的节点分布默认折叠，线路延迟独立显示。"
       },
       {
         "key": "visitorInfoCardEnabled",
-        "name": "访客信息卡片",
+        "name": "访客信息胶囊",
         "type": "switch",
         "default": true,
-        "help": "显示访客来源、设备和浏览器信息卡片"
+        "help": "在页面底部显示访客来源、设备和浏览器。关闭后地球也会隐藏从访客位置出发的连线。"
       },
       {
         "key": "hideAdminEntryWhenLoggedOut",
         "name": "隐藏后台入口",
         "type": "switch",
         "default": false,
-        "help": "未登录时隐藏顶部后台管理入口"
+        "help": "未登录时隐藏顶栏的后台入口。访问权限由 Komari 管理。"
       },
       {
         "key": "disablePageAnimation",
         "name": "减弱过渡动画",
         "type": "switch",
         "default": false,
-        "help": "减少页面过渡动画效果，提升访问速度和响应性"
+        "help": "减弱节点与概览动效、背景淡入，停用线路流光和地球自动旋转。背景视频默认暂停，可在顶栏手动播放。"
       },
       {
         "key": "pingNetworkOrder",
-        "name": "延迟节点排序",
+        "name": "节点延迟线路顺序",
         "type": "string",
         "default": "",
-        "help": "自定义三网延迟显示的节点及顺序，多个节点用英文逗号分隔，固定显示 3 条。示例：上海联通,上海电信,上海移动。任务名以 v4 / v6 结尾的会按线路合并成一列，IPv4、IPv6 各占一行，这里填线路名即可"
+        "help": "适用于首页节点卡片和列表，每个节点最多显示 3 组。用逗号分隔优先显示的线路名，例如上海联通,上海电信,上海移动。v4 / v6 共用一组，找不到或不足 3 组时用其余可用线路补位。"
       },
       {
         "key": "offlineNodesLast",
         "name": "离线节点后置",
         "type": "switch",
         "default": false,
-        "help": "开启后离线节点默认显示到所有节点最后"
+        "help": "默认顺序下，离线节点排在当前筛选结果末尾。点击列表表头排序时，以访客选择的排序为准。"
       },
       { "name": "线路延迟", "type": "title" },
       {
@@ -94,14 +94,14 @@
         "name": "显示线路延迟",
         "type": "switch",
         "default": false,
-        "help": "在首页概览与节点列表之间显示分段延迟和流光，点击线路展开近期曲线"
+        "help": "在首页节点工具栏上方显示分段延迟。点击线段可查看两个协议的最新延迟、近十分钟丢包率和采样时间。"
       },
       {
         "key": "relayRoutes",
         "name": "线路配置 JSON",
         "type": "string",
         "default": "",
-        "help": "JSON 数组，每项包含 name、nodes（节点名数组）、legs（探测段数组）。每段填写 client（发起探测的节点 UUID）、taskId（Ping 任务 ID），可选 staleAfterSeconds（过期秒数，默认 180）。nodes 数量必须比 legs 多 1。配置示例见项目 docs/relay-routes.md。分段合计不代表端到端延迟。"
+        "help": "JSON 数组，每项包含 name、nodes（节点名数组）、legs（探测段数组）。每段填写 client（发起探测的节点 UUID）、taskId（Ping 任务 ID），可选 staleAfterSeconds（过期秒数，默认 180）。nodes 数量必须比 legs 多 1。配置示例和保存前的校验命令见项目 docs/relay-routes.md。分段合计不代表端到端延迟。"
       },
       { "name": "备案设置", "type": "title" },
       { "key": "icpEnabled", "name": "显示备案号", "type": "switch", "default": false, "help": "在页脚显示网站备案号" },
@@ -146,7 +146,7 @@
         "name": "启用自定义背景",
         "type": "switch",
         "default": false,
-        "help": "启用后可设置自定义图片或视频作为页面背景"
+        "help": "用图片或视频作为页面背景。当前配色的地址留空时使用主题底色。首页和详情的冰湾版头独立显示。"
       },
       {
         "key": "backgroundType",
@@ -154,7 +154,7 @@
         "type": "select",
         "default": "image",
         "options": "image,video",
-        "help": "选择背景类型：图片或视频"
+        "help": "亮色与暗色模式共用背景类型。视频静音循环，可在顶栏暂停。系统或主题启用减弱动画时，视频默认暂停。"
       },
       {
         "key": "lightBackgroundUrl",
@@ -182,7 +182,7 @@
         "name": "背景遮罩强度",
         "type": "number",
         "default": 0,
-        "help": "背景遮罩强度（-100 到 100）：负数降低背景透明度，0 表示关闭，正数为黑色遮罩，绝对值越大效果越明显"
+        "help": "范围 -100 至 100。负值让背景媒体变淡（-100 完全透明），0 保持原样，正值叠加黑色遮罩（100 为全黑）。"
       }
     ]
   }
