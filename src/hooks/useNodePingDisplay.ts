@@ -116,8 +116,14 @@ function buildPingTable(
   const groups = pickTopPingGroups(stats.perTaskStats, configuredNames)
   if (!groups.length) return null
   const byStack = stats.byStack
-  const hasStack = (stack: PingStack) => groups.some(group => group.items.some(entry => entry.stack === stack))
-  const stacks: Array<PingStack | null> = hasStack('v6') ? ['v4', 'v6'] : [hasStack('v4') ? 'v4' : null]
+  const entries = groups.flatMap(group => group.items)
+  const stacks: Array<PingStack | null> = []
+  const hasV6 = entries.some(entry => entry.stack === 'v6')
+  if (entries.some(entry => entry.stack === 'v4') || (hasV6 && entries.some(entry => entry.stack === null))) {
+    stacks.push('v4')
+  }
+  if (hasV6) stacks.push('v6')
+  if (!stacks.length) stacks.push(null)
   const hasData = stats.hasData
   const overallBars = (metric: NodePingMetric) => {
     const bars = buildBars(metric, stats.history)

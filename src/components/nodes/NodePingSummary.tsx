@@ -38,10 +38,7 @@ export default function NodePingSummary({
     <button
       type="button"
       aria-haspopup="dialog"
-      className={cn(
-        'group/ping @container/ping -mx-1.5 flex min-h-8 w-[calc(100%+0.75rem)] cursor-pointer flex-col gap-1.5 rounded-lg px-1.5 py-1 text-left text-2xs transition-colors hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11',
-        !pingTable && 'flex-1',
-      )}
+      className="group/ping @container/ping -mx-1.5 flex min-h-8 w-[calc(100%+0.75rem)] cursor-pointer flex-col justify-center gap-1.5 rounded-lg px-1.5 py-1 text-left text-2xs transition-colors hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
       aria-label={`${node.name} 延迟详情`}
       aria-description={pingTable?.description ?? emptyText}
       onClick={event => {
@@ -134,7 +131,7 @@ export default function NodePingSummary({
           </span>
         </>
       ) : (
-        <span className="flex flex-1 items-center justify-center gap-1.5 text-2xs text-muted-foreground">
+        <span className="flex items-center justify-center gap-1.5 text-2xs text-muted-foreground">
           <Icon icon="lucide:activity" width="12" height="12" className="opacity-70" />
           {emptyText}
           <Icon icon="lucide:chevron-right" className="size-3" />

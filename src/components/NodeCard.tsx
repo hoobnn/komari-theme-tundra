@@ -113,7 +113,7 @@ function NodeCard({ node, onClick, onPingClick }: NodeCardProps) {
             <NodeNetworkMetrics node={node} />
           </>
         ) : (
-          <div className="flex min-h-24 flex-1 flex-col justify-center gap-1 py-2">
+          <div className="flex min-h-24 flex-col justify-center gap-1 py-2">
             <span className="flex items-center gap-1.5 text-xs font-medium">
               <Icon icon="lucide:clock-3" className="size-3.5 text-muted-foreground" />
               {node.time ? (
@@ -138,17 +138,17 @@ function NodeCard({ node, onClick, onPingClick }: NodeCardProps) {
             </span>
           </div>
         )}
-        <div className="flex flex-1 flex-col border-t border-border/70 pt-1">
+        <div className="border-t border-border/70 pt-1">
           <NodePingSummary node={node} onClick={onPingClick} />
         </div>
 
         {customTags.length > 0 && (
-          <div className="mt-auto flex min-w-0 flex-wrap gap-1">
+          <div className="mt-auto flex min-w-0 flex-wrap items-start gap-1">
             {customTags.map((tag, index) => (
               <Badge
                 key={index}
                 variant="outline"
-                className="h-5 rounded-md border-border/80 bg-transparent px-1.5 !text-2xs font-normal text-muted-foreground"
+                className="h-auto min-h-5 max-w-full rounded-md border-border/80 bg-transparent px-1.5 !text-2xs leading-3.5 font-normal wrap-anywhere whitespace-normal text-muted-foreground"
               >
                 {tag}
               </Badge>
