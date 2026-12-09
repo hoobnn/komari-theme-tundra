@@ -1,13 +1,13 @@
 # Source Tree Guide
 
-This document applies to `/src` only. Keep changes aligned with the current React 19 + Vite + Radix UI + Tailwind CSS v4 structure. There is no Vue, Pinia, reka-ui or Naive UI here — do not reintroduce them.
+This document applies to `/src` only. Keep changes aligned with the current React 19 + Vite + Radix UI + Tailwind CSS v4 structure (a React port of the Vue-based Emerald theme; Vue, Pinia, reka-ui and Naive UI patterns from Emerald do not apply here).
 
 ## Core architecture
 
 - `main.tsx` is bootstrap only. It sets `window.$message`, kicks off `setupIconify()`, starts `initApp()` from `@/utils/init` **outside React** (so StrictMode's double mount never opens a second connection), and renders `<App />` inside `StrictMode` + `BrowserRouter`. Do not move feature logic into bootstrap.
 - `App.tsx` is the app shell: `Provider`, `Background`, `LoadingCover`, `Header`, `Footer`, sonner `Toaster`, and the routes.
 - Routes (both lazy via `React.lazy`):
-  - `/` → `@/views/HomeView` — always mounted inside `<Activity mode={isHome ? 'visible' : 'hidden'}>` so search, grouping and scroll position survive a trip to a detail page (this replaces Vue's `KeepAlive`). HomeView saves/restores scroll in a `useLayoutEffect`.
+  - `/` → `@/views/HomeView` — always mounted inside `<Activity mode={isHome ? 'visible' : 'hidden'}>` so search, grouping and scroll position survive a trip to a detail page. HomeView saves/restores scroll in a `useLayoutEffect`.
   - `/instance/:id` → `@/views/InstanceDetail`
 - No route guards. Do not add one unless there is a real need.
 

@@ -149,7 +149,7 @@ Contributor density, useful for triage:
 - Treat `docs/preview.png` as release input, not just documentation art
 - Respect existing generated outputs and naming patterns, especially `komari-theme-tundra-build-<sha>.zip`
 - Root verification is lint plus build, not tests
-- UI is built on `radix-ui` + Tailwind CSS v4 (shadcn/ui style under `src/components/ui/`). Do **not** reintroduce Vue, Naive UI, UnoCSS, SCSS or another component library.
+- UI is built on `radix-ui` + Tailwind CSS v4 (shadcn/ui style under `src/components/ui/`). Tundra is a React port of the Vue-based Emerald theme: when reading Emerald code for reference, translate it instead of bringing in Vue, Naive UI, UnoCSS, SCSS or another component library.
 
 ## Repo grounded anti-patterns
 
