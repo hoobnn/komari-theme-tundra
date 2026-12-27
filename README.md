@@ -1,9 +1,17 @@
-<h3 align="center"> Komari Tundra </h3>
-<p align="center">
-以极地观测图册为视觉主题的 Komari Monitor 面板，基于 React 19 + Vite + Radix UI + Tailwind CSS v4
-</p>
+<div align="center">
 
-![Tundra 桌面端深色预览](/docs/preview.png)
+# Komari Tundra
+
+极地观测图册风格的 [Komari Monitor](https://github.com/komari-monitor/komari) 第三方开源主题（MIT），基于 React 19 + Vite + Radix UI + Tailwind CSS v4。
+
+[![Release](https://img.shields.io/github/v/release/hoobnn/komari-theme-tundra?style=flat-square)](https://github.com/hoobnn/komari-theme-tundra/releases/latest)
+[![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](./LICENSE)
+
+**简体中文** · [English](README.en.md)
+
+</div>
+
+![Tundra 桌面端深色预览](./docs/preview.png)
 
 [手机端浅色预览](./docs/preview-mobile.png) · [延迟与丢包图表](./docs/ping-history-preview.png)
 
@@ -20,7 +28,7 @@
 
 ## 使用
 
-1. 从 [Release 页面](https://github.com/hoobnn/komari-theme-tundra/releases) 下载最新的 `komari-theme-tundra-build-*.zip`
+1. 从 [Release 页面](https://github.com/hoobnn/komari-theme-tundra/releases/latest) 下载最新的 `komari-theme-tundra-build-*.zip`
 2. 登录 Komari Monitor，进入 `设置` → `主题管理`
 3. 点击 `上传主题`，选择下载的 zip
 4. 启用 Tundra 后刷新页面
